@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Crustum\Mcp;
 
+use Bake\Command\BakeCommand;
 use Cake\Console\CommandCollection;
 use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
@@ -212,12 +213,15 @@ class McpPlugin extends BasePlugin
     #[Override]
     public function console(CommandCollection $commands): CommandCollection
     {
-        $commands = parent::console($commands);
-        $commands->add('bake mcp_server', McpServerCommand::class);
-        $commands->add('bake mcp_tool', McpToolCommand::class);
-        $commands->add('bake mcp_prompt', McpPromptCommand::class);
-        $commands->add('bake mcp_resource', McpResourceCommand::class);
-        $commands->add('bake mcp_app_resource', McpAppResourceCommand::class);
+        // CakePHP discovery autoloads Bake subclasses, even in applications without Bake.
+        if (class_exists(BakeCommand::class)) {
+            $commands = parent::console($commands);
+            $commands->add('bake mcp_server', McpServerCommand::class);
+            $commands->add('bake mcp_tool', McpToolCommand::class);
+            $commands->add('bake mcp_prompt', McpPromptCommand::class);
+            $commands->add('bake mcp_resource', McpResourceCommand::class);
+            $commands->add('bake mcp_app_resource', McpAppResourceCommand::class);
+        }
         $commands->add('mcp start', McpStartCommand::class);
         $commands->add('mcp inspector', McpInspectorCommand::class);
 
